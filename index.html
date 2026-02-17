@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار القدرات اللفظي - النموذج التاسع</title>
+    <style>
+        :root { --primary-color: #1b5e20; --secondary-color: #c6a11e; --bg-color: #f0f4f0; --white: #ffffff; --correct-bg: #d4edda; --wrong-bg: #f8d7da; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .quiz-card { background: var(--white); width: 95%; max-width: 850px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); text-align: center; }
+        .header-info { margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .challenger-badge { background: var(--secondary-color); color: white; padding: 8px 20px; border-radius: 30px; font-weight: bold; display: inline-block; margin-bottom: 20px; font-size: 1.2rem; }
+        input[type="text"] { width: 80%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 1.1rem; margin: 20px 0; outline: none; text-align: center; }
+        .btn { background: var(--primary-color); color: white; padding: 12px 30px; border: none; border-radius: 10px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; margin: 5px; }
+        .btn:hover { background: #2e7d32; }
+        .timer-bar { height: 10px; background: #eee; border-radius: 5px; margin: 20px 0; overflow: hidden; }
+        .timer-progress { height: 100%; background: #e74c3c; width: 100%; transition: width 1s linear; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+        .option { padding: 15px; border: 2px solid #f1f2f6; border-radius: 12px; cursor: pointer; font-weight: 500; transition: 0.2s; text-align: center; }
+        .correct-opt { background: #dff9fb !important; border-color: #2ecc71 !important; color: #27ae60; }
+        .wrong-opt { background: #ffeaa7 !important; border-color: #e74c3c !important; color: #c0392b; }
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; background: #f8f9fa; text-align: right; border-right: 5px solid var(--primary-color); line-height: 1.6; }
+        .summary-item { padding: 15px; border-bottom: 1px solid #eee; margin-bottom: 10px; border-radius: 8px; text-align: right; }
+        .summary-correct { background-color: var(--correct-bg); border-right: 5px solid #28a745; }
+        .summary-wrong { background-color: var(--wrong-bg); border-right: 5px solid #dc3545; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div class="header-info">
+        <div style="font-weight: bold; color: var(--primary-color);">ثانوية الأمير عبدالمجيد</div>
+        <div style="color: #7f8c8d;">أ / عبدالعزيز الفيفي</div>
+        <h1>اختبار التناظر اللفظي - النموذج التاسع</h1>
+    </div>
+
+    <div id="start-page">
+        <p>مرحباً بك في تحدي الـ 22 سؤالاً</p>
+        <input type="text" id="studentName" placeholder="اكتب اسمك هنا لبدء التحدي...">
+        <br>
+        <button class="btn" onclick="startQuiz()">ابدأ التحدي</button>
+    </div>
+
+    <div id="quiz-page" class="hidden">
+        <div class="challenger-badge">المتحدي: <span id="display-name"></span></div>
+        <div style="display: flex; justify-content: space-between;">
+            <span>السؤال: <b id="q-num">1</b> / 22</span>
+            <span style="color: #e74c3c;">الوقت: <b id="timer-text">45</b> ث</span>
+        </div>
+        <div class="timer-bar"><div id="timer-line" class="timer-progress"></div></div>
+        <h2 id="question-text"></h2>
+        <div class="options-container" id="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <button id="next-btn" class="btn hidden" onclick="loadNextQuestion()">السؤال التالي</button>
+    </div>
+
+    <div id="result-page" class="hidden">
+        <h2 id="score-text"></h2>
+        <div id="quiz-summary" style="max-height: 400px; overflow-y: auto;"></div>
+        <button class="btn" onclick="location.reload()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    const masterQuestions = [
+        { q: "تحلية : بحر", correct: "تنقية : هواء", a: ["تنقية : هواء", "بيئة : تلوث", "صيد : السمك", "مشقة : سيارة"], why: "العلاقة (وظيفة/عملية): التحلية تُجرى للبحر، والتنقية تُجرى للهواء." },
+        { q: "قلب : نبض", correct: "قدم : مشي", a: ["بصر : عين", "طبلة : أذن", "قدم : مشي", "أوراق : دفتر"], why: "العلاقة (عضو ووظيفته): النبض وظيفة القلب، والمشي وظيفة القدم." },
+        { q: "الآخرة : العاجلة", correct: "الدنيا : الآجلة", a: ["الموت : الحشر", "البعث : القيامة", "الحساب : الآخرة", "الدنيا : الآجلة"], why: "العلاقة (تضاد): الآخرة (الآجلة) عكس العاجلة (الدنيا)." },
+        { q: "خيل : ركوب", correct: "مبنى : دكان", a: ["مطار : هبوط", "طريق : شارع", "مكتب : عمارة", "مبنى : دكان"], why: "العلاقة (وظيفة/نوع): الخيل للركوب، والدكان نوع من المبنى (أو يُستخدم كمبنى)." },
+        { q: "ليث : أسد", correct: "حسام : سيف", a: ["حسام : سيف", "مهند : خنجر", "شمس : ضياء", "ليل : سكون"], why: "العلاقة (ترادف): الليث هو الأسد، والحسام هو السيف." },
+        { q: "كواكب : عطارد", correct: "ألوان : أحمر", a: ["شرق : غرب", "صقر : طائر", "مدرس : معلم", "ألوان : أحمر"], why: "العلاقة (فئة وفرد منها): عطارد من الكواكب، والأحمر من الألوان." },
+        { q: "زجاج : مرآة", correct: "طوب : جدار", a: ["دين : تسامح", "دفء : شمس", "طوب : جدار", "رئة : تنفس"], why: "العلاقة (مصنوع من): المرآة تُصنع من الزجاج، والجدار يُصنع من الطوب." },
+        { q: "مذنب : توبة", correct: "صائم : افطار", a: ["رصيف : طريق", "صائم : افطار", "زيت : شعر", "شكر : حمد"], why: "العلاقة (احتياج/تتابع): المذنب يحتاج توبة، والصائم يحتاج إفطار." },
+        { q: "فطريات : عفن", correct: "رمل : حرارة", a: ["رمل : حرارة", "حاوية : قمامة", "لؤلؤ : شبكة", "عطر : قنينة"], why: "العلاقة (سببية): الفطريات تسبب العفن، والرمل (مع الشمس) يسبب الحرارة." },
+        { q: "يبطن : يخفي", correct: "يكتم : يستر", a: ["كتاب : قراءة", "يكتم : يستر", "مدرسة : طالب", "حراسة : جندي"], why: "العلاقة (ترادف): يبطن مرادف ليخفي، ويكتم مرادف ليستر." },
+        { q: "سائل : لتر", correct: "مسافة : ميل", a: ["مسافة : ميل", "نتائج : درجة", "قياس : متر", "ذهب : قيراط"], why: "العلاقة (وحدة قياس): اللتر يقيس السائل، والميل يقيس المسافة." },
+        { q: "ناقة : رغاء", correct: "ماء : خرير", a: ["حصان : ثغاء", "ضفدع : نعيق", "ماء : خرير", "صفير : رياح"], why: "العلاقة (صوت الشيء): الرغاء صوت الناقة، والخرير صوت الماء." },
+        { q: "ذهب : ألماس", correct: "نحاس : حديد", a: ["ورق : خشب", "نحاس : حديد", "أحمر : ياقوت", "دبلة : فضة"], why: "العلاقة (من فئة واحدة): الذهب والألماس معادن/أحجار ثمينة، والنحاس والحديد معادن." },
+        { q: "ريح : عاصف", correct: "حرب : ضروس", a: ["نيزك : كوكب", "حرب : ضروس", "بكاء : نشيج", "الصحراء : الناقة"], why: "العلاقة (صفة شديدة): العاصف صفة شديدة للريح، والضروس صفة شديدة للحرب." },
+        { q: "ركض : إنهاك", correct: "سعي : تحصيل", a: ["النجاح : الاجتهاد", "القوة : الرياضة", "شاحنة : نقل", "سعي : تحصيل"], why: "العلاقة (سبب ونتيجة): الركض يؤدي للإنهاك، والسعي يؤدي للتحصيل." },
+        { q: "ساعة : ليلة", correct: "ثانية : دقيقة", a: ["سنة : شهر", "قمر : سماء", "شجرة : غصن", "ثانية : دقيقة"], why: "العلاقة (جزء من كل): الساعة جزء من الليلة، والثانية جزء من الدقيقة." },
+        { q: "كأس : زجاج", correct: "باب : خشب", a: ["خيمة : حديد", "باب : خشب", "حديد : مكتب", "سيارة : شاحنة"], why: "العلاقة (مصنوع من): الكأس مصنوع من الزجاج، والباب مصنوع من الخشب." },
+        { q: "قدم : جسد", correct: "عجلة : سيارة", a: ["غصن : شجرة", "طائرة : محرك", "عجلة : سيارة", "عين : رأس"], why: "العلاقة (جزء أساسي من كل): القدم جزء من الجسد، والعجلة جزء من السيارة." },
+        { q: "شطط : غلو", correct: "تشدد : تطرف", a: ["ارهاب : تشبث", "تشدد : تطرف", "تأني : نجاة", "جهر : همس"], why: "العلاقة (ترادف): الشطط هو الغلو، والتشدد هو التطرف." },
+        { q: "خلق : الصبر", correct: "عبادة : الصلاة", a: ["جريمة : السرقة", "فلاة : صحراء", "النملة : النشاط", "عبادة : الصلاة"], why: "العلاقة (نوع من): الصبر نوع من الخلق، والصلاة نوع من العبادة." },
+        { q: "مقال : كتابة", correct: "بناية : ترميم", a: ["رجل : حذاء", "بناية : ترميم", "كتابة : وظيفة", "بعوضة : حشرات"], why: "العلاقة (يحتاج إلى): المقال يحتاج كتابة، والبناية تحتاج ترميم." },
+        { q: "قراءة : وعي", correct: "اجتهاد : إنجاز", a: ["اجتهاد : إنجاز", "ثقافة : اطلاع", "دراسة : مذكرة", "أمراض : جراثيم"], why: "العلاقة (سبب ونتيجة): القراءة تؤدي للوعي، والاجتهاد يؤدي للإنجاز." }
+    ];
+
+    let questions = []; let currentQ = 0; let score = 0; let timer; let timeLeft = 45; let userAnswers = [];
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuiz() {
+        const nameInput = document.getElementById('studentName');
+        const name = nameInput.value.trim();
+        if(!name) { alert("من فضلك اكتب اسمك لبدء التحدي"); return; }
+        document.getElementById('display-name').innerText = name;
+        questions = [...masterQuestions]; // الترتيب كما في الطلب
+        document.getElementById('start-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if(currentQ >= questions.length) { finishQuiz(); return; }
+        const qData = questions[currentQ];
+        const shuffledOptions = shuffle([...qData.a]);
+        
+        document.getElementById('q-num').innerText = currentQ + 1;
+        document.getElementById('question-text').innerText = (currentQ + 1) + ") " + qData.q;
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+        
+        const optDiv = document.getElementById('options');
+        optDiv.innerHTML = '';
+        
+        shuffledOptions.forEach(opt => {
+            const d = document.createElement('div');
+            d.className = 'option';
+            d.innerText = opt;
+            d.onclick = () => checkAnswer(opt, d);
+            optDiv.appendChild(d);
+        });
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timer);
+        timeLeft = 45;
+        const line = document.getElementById('timer-line');
+        const txt = document.getElementById('timer-text');
+        timer = setInterval(() => {
+            timeLeft--;
+            txt.innerText = timeLeft;
+            line.style.width = (timeLeft/45)*100 + '%';
+            if(timeLeft <= 0) {
+                clearInterval(timer);
+                checkAnswer(null, null);
+            }
+        }, 1000);
+    }
+
+    function checkAnswer(sel, el) {
+        clearInterval(timer);
+        const qData = questions[currentQ];
+        const isCorrect = (sel === qData.correct);
+        
+        userAnswers.push({ q: qData.q, sel: sel || "تجاوز الوقت", cor: qData.correct, isCorrect, why: qData.why });
+
+        document.querySelectorAll('.option').forEach(o => o.onclick = null);
+
+        if(isCorrect) {
+            score++;
+            if(el) el.classList.add('correct-opt');
+        } else {
+            if(el) el.classList.add('wrong-opt');
+            document.querySelectorAll('.option').forEach(o => {
+                if(o.innerText === qData.correct) o.classList.add('correct-opt');
+            });
+        }
+
+        const f = document.getElementById('feedback');
+        f.innerHTML = `<strong>${isCorrect ? '✅ صحيح' : '❌ خطأ'}</strong><br>${qData.why}`;
+        f.style.display = 'block';
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function loadNextQuestion() {
+        currentQ++;
+        loadQuestion();
+    }
+
+    function finishQuiz() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        const name = document.getElementById('studentName').value;
+        document.getElementById('score-text').innerHTML = `المتحدي: ${name}<br>النتيجة: ${score} من 22`;
+        
+        const sum = document.getElementById('quiz-summary');
+        userAnswers.forEach((ans, i) => {
+            const d = document.createElement('div');
+            d.className = `summary-item ${ans.isCorrect ? 'summary-correct' : 'summary-wrong'}`;
+            d.innerHTML = `<b>س${i+1}: ${ans.q}</b><br>إجابتك: ${ans.sel} | الصحيحة: ${ans.cor}<br><small>${ans.why}</small>`;
+            sum.appendChild(d);
+        });
+    }
+</script>
+</body>
+</html>
