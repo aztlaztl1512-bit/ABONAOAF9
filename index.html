@@ -3,39 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>التناظر اللفظي 24</title>
+    <title>اختبار القدرات اللفظي - النموذج 24</title>
     <style>
         :root { --primary-color: #1b5e20; --secondary-color: #f39c12; --bg-color: #f1f8e9; --white: #ffffff; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .quiz-card { background: var(--white); width: 100%; max-width: 800px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); text-align: center; }
+        .quiz-card { background: var(--white); width: 100%; max-width: 850px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); text-align: center; }
+        
+        /* ترويسة المدرسة والمعلم */
+        .header-info { margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .school-name { font-weight: bold; color: var(--primary-color); font-size: 1.2rem; }
+        .teacher-name { color: #7f8c8d; font-size: 1rem; margin-top: 5px; }
+        
         .btn { background: var(--primary-color); color: white; padding: 12px 30px; border: none; border-radius: 10px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+        .btn:hover { background: #2e7d32; }
         .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
-        .option { padding: 15px; border: 2px solid #f1f2f6; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+        .option { padding: 15px; border: 2px solid #f1f2f6; border-radius: 12px; cursor: pointer; transition: 0.2s; font-weight: 500; background: #fafafa; }
         .correct-opt { background: #d4edda !important; border-color: #28a745 !important; color: #155724; }
         .wrong-opt { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
         .hidden { display: none; }
+        input[type="text"] { width: 80%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 1.1rem; margin: 20px 0; text-align: center; outline: none; }
     </style>
 </head>
 <body>
-<div class="quiz-card" id="main-card">
-    <div id="start-page">
-        <h1 style="color: var(--primary-color);">النموذج التاسع</h1>
-        <input type="text" id="studentName" placeholder="اكتب اسمك هنا..." style="width: 80%; padding: 12px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
-        <br><button class="btn" onclick="initQuiz()">ابدأ التحدي</button>
+
+<div class="quiz-card">
+    <div class="header-info">
+        <div class="school-name">ثانوية الأمير عبدالمجيد</div>
+        <div class="teacher-name">أ / عبدالعزيز الفيفي</div>
+        <h1 style="color: var(--primary-color); margin-top: 10px;">اختبار التناظر اللفظي - النموذج 24</h1>
     </div>
+
+    <div id="start-page">
+        <p>تحدي الـ 22 سؤالاً </p>
+        <input type="text" id="studentName" placeholder="اكتب اسمك هنا لبدء التحدي...">
+        <br>
+        <button class="btn" onclick="initQuiz()">ابدأ الاختبار</button>
+    </div>
+
     <div id="quiz-page" class="hidden">
-        <div id="q-header" style="display: flex; justify-content: space-between; font-weight: bold;">
-            <span>السؤال: <span id="q-num">1</span>/22</span>
-            <span id="display-name" style="color: var(--primary-color);"></span>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; color: var(--primary-color); margin-bottom: 15px;">
+            <span>السؤال: <span id="q-num">1</span> / 22</span>
+            <span id="display-name"></span>
         </div>
-        <h2 id="question-text" style="margin-top: 30px;"></h2>
+        <h2 id="question-text" style="margin: 25px 0;"></h2>
         <div id="options" class="options-container"></div>
-        <div id="feedback" style="margin-top: 20px; font-weight: bold; display: none; padding: 15px; border-radius: 10px;"></div>
         <button id="next-btn" class="btn hidden" onclick="loadNext()">السؤال التالي</button>
     </div>
+
     <div id="result-page" class="hidden">
         <h2 id="score-text"></h2>
-        <button class="btn" onclick="initQuiz()">إعادة الاختبار (بترتيب جديد)</button>
+        <p>تم إعادة ترتيب الأسئلة، هل تريد المحاولة مرة أخرى؟</p>
+        <button class="btn" onclick="initQuiz()">إعادة الاختبار بترتيب جديد</button>
     </div>
 </div>
 
@@ -69,17 +87,23 @@
     let currentIndex = 0;
     let score = 0;
 
-    function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
 
     function initQuiz() {
         const name = document.getElementById('studentName').value;
-        if (!name && currentIndex === 0) { alert("اكتب اسمك أولاً"); return; }
+        if (!name) { alert("لطفاً اكتب اسمك أولاً"); return; }
         document.getElementById('display-name').innerText = name;
         document.getElementById('start-page').classList.add('hidden');
         document.getElementById('result-page').classList.add('hidden');
         document.getElementById('quiz-page').classList.remove('hidden');
         
-        currentQuestions = shuffle([...questionsPool]); // خلط الأسئلة عند كل بداية
+        currentQuestions = shuffle([...questionsPool]);
         currentIndex = 0;
         score = 0;
         loadNext();
@@ -90,12 +114,12 @@
         const qData = currentQuestions[currentIndex];
         document.getElementById('q-num').innerText = currentIndex + 1;
         document.getElementById('question-text').innerText = qData.q;
-        document.getElementById('feedback').style.display = 'none';
         document.getElementById('next-btn').classList.add('hidden');
         
         const optsDiv = document.getElementById('options');
         optsDiv.innerHTML = '';
-        shuffle([...qData.a]).forEach(opt => { // خلط الخيارات
+        
+        shuffle([...qData.a]).forEach(opt => {
             const btn = document.createElement('div');
             btn.className = 'option';
             btn.innerText = opt;
@@ -105,9 +129,15 @@
     }
 
     function check(sel, el, cor) {
-        document.querySelectorAll('.option').forEach(o => o.onclick = null);
-        if (sel === cor) { el.classList.add('correct-opt'); score++; }
-        else { el.classList.add('wrong-opt'); }
+        const options = document.querySelectorAll('.option');
+        options.forEach(o => o.onclick = null);
+        if (sel === cor) {
+            el.classList.add('correct-opt');
+            score++;
+        } else {
+            el.classList.add('wrong-opt');
+            options.forEach(o => { if(o.innerText === cor) o.classList.add('correct-opt'); });
+        }
         document.getElementById('next-btn').classList.remove('hidden');
         currentIndex++;
     }
@@ -115,7 +145,7 @@
     function showResult() {
         document.getElementById('quiz-page').classList.add('hidden');
         document.getElementById('result-page').classList.remove('hidden');
-        document.getElementById('score-text').innerText = `انتهى الاختبار يا ${document.getElementById('studentName').value}! نتيجتك هي: ${score} من 22`;
+        document.getElementById('score-text').innerText = `النتيجة النهائية: ${score} من 22`;
     }
 </script>
 </body>
